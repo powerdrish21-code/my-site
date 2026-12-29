@@ -1,0 +1,638 @@
+/* =====================================================================
+   Розовая палитра с котиками (легко менять в одном месте)
+   ===================================================================== */
+:root {
+  --bg-top: #ffd9e8;
+  --bg-mid: #ffe8f2;
+  --bg-bottom: #f4d8f3;
+  --card-bg: rgba(255, 250, 253, 0.9);
+  --card-border: rgba(235, 148, 184, 0.42);
+  --text-main: #4c2738;
+  --text-muted: #79495f;
+  --accent-pink: #ef6396;
+  --accent-pink-deep: #d6457b;
+  --accent-soft: #ffbfd6;
+  --accent-gold: #f5b642;
+  --shadow: 0 14px 32px rgba(176, 86, 125, 0.16);
+  --shadow-soft: 0 8px 20px rgba(176, 86, 125, 0.12);
+  --radius-lg: 26px;
+  --radius-md: 18px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: var(--text-main);
+  background: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 48%, var(--bg-bottom) 100%);
+  line-height: 1.6;
+  overflow-x: hidden;
+  padding:
+    env(safe-area-inset-top, 0px)
+    env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+
+/* Повторяющийся нежный фон с пушин-котиками, лапками и сердечками */
+.cat-pattern-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url("images/pp3.jpg");
+  background-size: 520px 520px;
+  background-repeat: repeat;
+  transform: translateZ(0);
+}
+
+/* GPU-холсты для плавных снежинок и конфетти */
+#snow-canvas,
+#confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: translateZ(0);
+  will-change: transform;
+}
+
+#snow-canvas {
+  z-index: 1;
+}
+
+#confetti-canvas {
+  z-index: 30;
+}
+
+/* Кнопка снежинок */
+.snow-toggle {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: calc(14px + env(safe-area-inset-right, 0px));
+  z-index: 20;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid var(--card-border);
+  background: rgba(255, 250, 253, 0.92);
+  color: var(--accent-pink-deep);
+  font-size: 1.15rem;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.snow-toggle:active {
+  transform: scale(0.92);
+}
+
+.snow-toggle.is-off {
+  opacity: 0.45;
+}
+
+/* Основная колонка */
+.page {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 18px 42px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* =====================================================================
+   Главный экран
+   ===================================================================== */
+.hero {
+  min-height: calc(100svh - 48px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px 4px 12px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid rgba(239, 99, 150, 0.35);
+  color: rgb(120, 25, 120);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-soft);
+}
+
+.hero-title-wrap {
+  position: relative;
+  display: inline-block;
+  margin-top: 8px;
+}
+
+.snow-cap {
+  position: absolute;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(176, 120, 148, 0.22));
+}
+
+.snow-cap-title {
+  top: -12px;
+  left: 6%;
+  width: 88%;
+  height: 20px;
+  z-index: 2;
+}
+
+.snow-cap-card {
+  top: -16px;
+  left: 14px;
+  width: calc(100% - 28px);
+  height: 24px;
+  z-index: 2;
+}
+
+.hero-title {
+  position: relative;
+  z-index: 1;
+  margin: 0 0 10px;
+  font-size: clamp(2rem, 8.2vw, 2.7rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  color: var(--text-main);
+  text-shadow: 0 2px 10px rgba(255, 255, 255, 0.92), 0 0 18px rgba(255, 255, 255, 0.75);
+}
+
+.hero-subtitle {
+  margin: 0 0 22px;
+  max-width: 34ch;
+  color: white;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.hero-photo-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 330px;
+  padding: 10px 10px 18px;
+  background: #ffffff;
+  border-radius: 26px;
+  border: 1.5px solid var(--card-border);
+  box-shadow: var(--shadow);
+}
+
+.tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgba(255, 190, 215, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  z-index: 3;
+}
+
+.hero-photo-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #fce4ee;
+  cursor: pointer;
+}
+
+.hero-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  display: block;
+}
+
+.corner-kitty {
+  position: absolute;
+  right: -14px;
+  bottom: -18px;
+  width: 92px;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(130, 62, 92, 0.2));
+}
+
+.scroll-hint {
+  margin-top: 28px;
+  border: none;
+  background: transparent;
+  color: whitesmoke;
+  font-size: 0.94rem;
+  font-weight: 600;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  padding: 6px 12px;
+}
+
+.scroll-arrow {
+  display: inline-block;
+  font-size: 1.2rem;
+  color: var(--accent-pink);
+  animation: gentle-bounce 2s ease-in-out infinite;
+}
+
+@keyframes gentle-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(5px); }
+}
+
+/* =====================================================================
+   Карточки (без тяжёлого blur — чтобы снег летал на 60/120fps)
+   ===================================================================== */
+.card {
+  position: relative;
+  padding: 28px 22px;
+  border-radius: var(--radius-lg);
+  background: var(--card-bg);
+  border: 1.5px solid var(--card-border);
+  box-shadow: var(--shadow);
+}
+
+.letter-card {
+  margin-top: 32px;
+  padding-top: 34px;
+}
+
+.letter-kitty {
+  position: absolute;
+  top: -54px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(130, 62, 92, 0.16));
+}
+
+.section-title {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-main);
+}
+
+.section-subtitle {
+  margin: 0 0 18px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+/* Письмо */
+.letter-body p {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  color: var(--text-main);
+}
+
+.letter-body p:last-child {
+  margin-bottom: 0;
+}
+
+.letter-signature {
+  margin: 18px 0 0;
+  text-align: right;
+  font-weight: 800;
+  color: var(--accent-pink-deep);
+  font-size: 1.05rem;
+}
+
+/* =====================================================================
+   Галерея (все 5 фото аккуратно, 2×2 + 1 центрированное полароид-фото)
+   ===================================================================== */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.gallery-item {
+  position: relative;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1.5px solid var(--card-border);
+  background: #ffffff;
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 6px 0;
+  text-align: center;
+  color: inherit;
+  transition: transform 0.2s ease;
+}
+
+.gallery-item:active {
+  transform: scale(0.97);
+}
+
+.gallery-item.is-featured {
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 280px;
+  justify-self: center;
+  padding: 8px 8px 0;
+}
+
+.gallery-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #fce4ee;
+}
+
+.gallery-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.gallery-caption {
+  padding: 9px 6px 11px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--text-muted);
+}
+.gallery-title {
+  color: #ffffff;
+  text-shadow: 0 2px 10px rgba(76, 39, 56, 0.45);
+}
+
+/* =====================================================================
+   Интерактивные карточки-пожелания
+   ===================================================================== */
+.wishes-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.wish-card {
+  width: 100%;
+  min-height: 76px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--card-border);
+  background: var(--card-bg);
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: inherit;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.18s ease, background 0.22s ease, border-color 0.22s ease;
+}
+
+.wish-card:active {
+  transform: scale(0.98);
+}
+
+.wish-card.is-open {
+  background: #fff3f8;
+  border-color: var(--accent-pink);
+}
+
+.wish-icon {
+  font-size: 1.65rem;
+  flex-shrink: 0;
+}
+
+.wish-content {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wish-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text-main);
+}
+
+.wish-text {
+  font-size: 0.93rem;
+  color: var(--text-muted);
+  display: none;
+}
+
+.wish-card.is-open .wish-text {
+  display: block;
+}
+
+.wish-hint {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--accent-pink-deep);
+}
+
+.wish-card.is-open .wish-hint {
+  display: none;
+}
+
+/* =====================================================================
+   Финальная карточка и кнопка конфетти
+   ===================================================================== */
+.finale-card {
+  text-align: center;
+}
+
+.finale-text {
+  margin: 0 0 20px;
+  color: var(--text-muted);
+  font-size: 0.98rem;
+}
+
+.cta-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+  padding: 15px 24px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent-pink) 0%, #f58cb4 100%);
+  color: #ffffff;
+  font-size: 1.02rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(239, 99, 150, 0.34);
+  transition: transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.cta-button:active {
+  transform: scale(0.96);
+  box-shadow: 0 6px 16px rgba(239, 99, 150, 0.25);
+}
+
+.confetti-toast {
+  min-height: 1.5em;
+  margin: 14px 0 0;
+  font-size: 0.96rem;
+  color: var(--accent-pink-deep);
+  font-weight: 700;
+}
+
+.footer {
+  text-align: center;
+  padding: 6px 0 14px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.footer p {
+  margin: 0;
+}
+
+/* =====================================================================
+   Лайтбокс для просмотра фото
+   ===================================================================== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(58, 28, 43, 0.88);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lightbox[hidden] {
+  display: none;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: calc(16px + env(safe-area-inset-top, 0px));
+  right: calc(16px + env(safe-area-inset-right, 0px));
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.lightbox-content {
+  max-width: 100%;
+  max-height: 85svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.lightbox-content img {
+  max-width: 100%;
+  max-height: 74svh;
+  border-radius: 18px;
+  object-fit: contain;
+  border: 3px solid #fff;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.lightbox-caption {
+  margin: 0;
+  text-align: center;
+  color: #fff5f9;
+  font-size: 0.96rem;
+  font-weight: 600;
+}
+
+/* =====================================================================
+   Плавное появление блоков при прокрутке
+   ===================================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .scroll-arrow {
+    animation: none;
+  }
+}
+
+@media (min-width: 560px) {
+  .page {
+    padding: 36px 24px 56px;
+    gap: 36px;
+  }
+
+  .card {
+    padding: 32px 28px;
+  }
+  .section-title {
+color: #ffffff;
+text-shadow: 0 1px 3px rgba(76, 39, 56, 0.9), 0 0 8px rgba(76, 39, 56, 0.6);
+
+}
+}

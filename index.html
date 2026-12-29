@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f9d8e6">
+  <meta name="description" content="Новогодняя открытка">
+  <title>С Новым годом, Анечка! 🎀</title>
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+
+<body>
+  <!-- Фиксированный слой с котиками (отдельно от текста для плавной прокрутки) -->
+  <div class="cat-pattern-layer" aria-hidden="true"></div>
+
+  <!-- Лёгкие GPU-холсты для снежинок и конфетти -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- Плавающая кнопка включения/выключения снега -->
+  <button id="snow-toggle" class="snow-toggle" type="button" aria-label="Включить или выключить снег" title="Снежинки">
+    <span aria-hidden="true">❄️</span>
+  </button>
+
+  <main class="page">
+    <!-- 1. Главный экран (Hero) -->
+    <section class="hero reveal" aria-labelledby="hero-title">
+      <div class="badge" id="hero-badge">С Новым 2027 годом 🎀</div>
+      <div class="hero-title-wrap">
+        <svg class="snow-cap snow-cap-title" viewBox="0 0 320 26" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 24 C18 8 44 2 70 12 C96 2 128 0 156 10 C186 2 218 0 248 11 C274 2 300 8 320 22 L320 26 L0 26 Z" fill="#ffffff"/>
+          <path d="M0 24 C18 14 44 10 70 18 C96 10 128 8 156 17 C186 10 218 8 248 18 C274 10 300 14 320 24" fill="none" stroke="rgba(220,205,225,0.65)" stroke-width="2"/>
+        </svg>
+        <h1 id="hero-title" class="hero-title">С Новым годом, Анечка!</h1>
+      </div>
+      <p id="hero-subtitle" class="hero-subtitle"></p>
+
+      <div class="hero-photo-wrap">
+        <div class="tape tape-top" aria-hidden="true"></div>
+        <div class="hero-photo-frame" data-lightbox-trigger="hero">
+          <img id="hero-photo" src="images/hero.jpg" alt=" возле новогодней ёлки" loading="eager" decoding="async">
+        </div>
+        <!-- Маленький пушин-котик на углу фото -->
+        <svg class="corner-kitty" viewBox="0 0 110 82" aria-hidden="true">
+          <path d="M18 56 C4 52 5 34 20 38" stroke="#9e878f" stroke-width="6" stroke-linecap="round" fill="none" />
+          <ellipse cx="56" cy="50" rx="34" ry="24" fill="#c7b2b8" stroke="#6f525c" stroke-width="2.5" />
+          <!-- Ушки -->
+          <path d="M32 34 L27 14 L46 27 Z" fill="#c7b2b8" stroke="#6f525c" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M66 27 L83 14 L80 34 Z" fill="#c7b2b8" stroke="#6f525c" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M34 30 L31 20 L41 27 Z" fill="#f7adc9" />
+          <path d="M69 27 L79 20 L77 30 Z" fill="#f7adc9" />
+          <!-- Новогодняя шапочка -->
+          <path d="M40 24 Q55 -2 76 18 Z" fill="#f06e9c" stroke="#6f525c" stroke-width="2.2" stroke-linejoin="round" />
+          <circle cx="78" cy="18" r="5.5" fill="#fffafc" stroke="#6f525c" stroke-width="2" />
+          <rect x="38" y="21" width="32" height="7.5" rx="3.8" fill="#fffafc" stroke="#6f525c" stroke-width="2" />
+          <!-- Мордочка -->
+          <circle cx="44" cy="48" r="2.8" fill="#4f333e" />
+          <circle cx="67" cy="48" r="2.8" fill="#4f333e" />
+          <path d="M51 51 Q55.5 56 60 51" stroke="#4f333e" stroke-width="2.2" stroke-linecap="round" fill="none" />
+          <ellipse cx="36" cy="53" rx="5.5" ry="3" fill="#f495b7" />
+          <ellipse cx="75" cy="53" rx="5.5" ry="3" fill="#f495b7" />
+          <!-- Усики -->
+          <path d="M27 49 L17 46 M27 54 L17 56 M85 49 L95 46 M85 54 L95 56" stroke="#6f525c" stroke-width="1.8"
+            stroke-linecap="round" />
+          <!-- Лапки -->
+          <ellipse cx="38" cy="72" rx="7" ry="4.5" fill="#c7b2b8" stroke="#6f525c" stroke-width="2.2" />
+          <ellipse cx="72" cy="72" rx="7" ry="4.5" fill="#c7b2b8" stroke="#6f525c" stroke-width="2.2" />
+        </svg>
+      </div>
+
+      <button id="scroll-down-btn" class="scroll-hint" type="button">
+        <span>Листай ниже</span>
+        <span class="scroll-arrow" aria-hidden="true">↓</span>
+      </button>
+    </section>
+
+    <!-- 2. Текст поздравления (Письмо) -->
+    <section id="letter-section" class="card letter-card reveal" aria-labelledby="letter-title">
+      <svg class="snow-cap snow-cap-card" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 26 C26 10 56 4 92 14 C122 4 156 2 190 12 C226 4 260 2 296 13 C330 4 366 8 400 26 L400 28 L0 28 Z" fill="#ffffff"/>
+        <path d="M12 24 C34 15 62 12 92 19 C126 11 160 10 190 18 C226 11 262 10 296 19 C328 12 362 14 388 24" fill="none" stroke="rgba(224,205,226,0.7)" stroke-width="2"/>
+      </svg>
+      <!-- Пушин-котик с сердечком выглядывает над открыткой -->
+      <svg class="letter-kitty" viewBox="0 0 130 78" aria-hidden="true">
+        <ellipse cx="65" cy="56" rx="40" ry="26" fill="#d1bcc3" stroke="#6f525c" stroke-width="2.5" />
+        <path d="M36 38 L31 15 L52 29 Z" fill="#d1bcc3" stroke="#6f525c" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M78 29 L99 15 L94 38 Z" fill="#d1bcc3" stroke="#6f525c" stroke-width="2.5" stroke-linejoin="round" />
+        <path d="M39 34 L36 22 L47 29 Z" fill="#f9b5cf" />
+        <path d="M83 29 L94 22 L91 34 Z" fill="#f9b5cf" />
+        <!-- Полоски -->
+        <rect x="57" y="31" width="5" height="10" rx="2.5" fill="#a88e96" />
+        <rect x="65" y="30" width="5" height="11" rx="2.5" fill="#a88e96" />
+        <rect x="73" y="31" width="5" height="10" rx="2.5" fill="#a88e96" />
+        <!-- Глазки и ротик -->
+        <circle cx="51" cy="52" r="3" fill="#4f333e" />
+        <circle cx="79" cy="52" r="3" fill="#4f333e" />
+        <path d="M60 55 Q65 60 70 55" stroke="#4f333e" stroke-width="2.2" stroke-linecap="round" fill="none" />
+        <ellipse cx="42" cy="58" rx="6" ry="3.2" fill="#f598ba" />
+        <ellipse cx="88" cy="58" rx="6" ry="3.2" fill="#f598ba" />
+        <!-- Розовое сердечко в лапках -->
+        <path d="M65 69 C65 63 55 63 55 70 C55 75 65 81 65 81 C65 81 75 75 75 70 C75 63 65 63 65 69 Z" fill="#ff7aa8"
+          stroke="#6f525c" stroke-width="1.8" />
+      </svg>
+
+      <h2 id="letter-title" class="section-title">Моё поздравление</h2>
+      <div id="letter-body" class="letter-body"></div>
+      <p id="letter-signature" class="letter-signature"></p>
+    </section>
+
+    <!-- 3. Галерея фотографий -->
+    <section class="gallery-section reveal" aria-labelledby="gallery-title">
+      <h2 id="gallery-title" class="section-title">Самые милые моменты</h2>
+      <p id="gallery-subtitle" class="section-subtitle"></p>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+
+    <!-- 4. Интерактивные пожелания (карточки-открытия) -->
+    <section class="wishes-section reveal" aria-labelledby="wishes-title">
+      <h2 id="wishes-title" class="section-title">Пожелания на новый год</h2>
+      <p class="section-subtitle"></p>
+      <div id="wishes-grid" class="wishes-grid"></div>
+    </section>
+
+    <!-- 5. Финальный интерактивный блок -->
+    <section class="card finale-card reveal" aria-labelledby="finale-title">
+      <svg class="snow-cap snow-cap-card" viewBox="0 0 400 28" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 26 C26 10 56 4 92 14 C122 4 156 2 190 12 C226 4 260 2 296 13 C330 4 366 8 400 26 L400 28 L0 28 Z" fill="#ffffff"/>
+        <path d="M12 24 C34 15 62 12 92 19 C126 11 160 10 190 18 C226 11 262 10 296 19 C328 12 362 14 388 24" fill="none" stroke="rgba(224,205,226,0.7)" stroke-width="2"/>
+      </svg>
+      <h2 id="finale-title" class="section-title">Пусть сбываются мечты</h2>
+      <p id="finale-text" class="finale-text"></p>
+      <button id="confetti-btn" class="cta-button" type="button">
+        Запустить конфетти 🎉
+      </button>
+      <p id="confetti-toast" class="confetti-toast" role="status" aria-live="polite"></p>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="footer">
+      <p id="footer-text">От муси побольше для муси поменьше • 2027</p>
+    </footer>
+  </main>
+
+  <!-- Лайтбокс для просмотра фото на весь экран -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Просмотр фотографии" hidden>
+    <button id="lightbox-close" class="lightbox-close" type="button" aria-label="Закрыть">✕</button>
+    <div class="lightbox-content">
+      <img id="lightbox-img" src="" alt="">
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Сначала подключаем тексты и пути к фото, потом логику -->
+  <script src="content.js?v=6"></script>
+  <script src="script.js?v=6"></script>
+</body>
+
+</html>
