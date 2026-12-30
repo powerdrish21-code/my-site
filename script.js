@@ -136,6 +136,52 @@
     setText("footer-text", SITE_CONTENT.footer);
   }
 
+    /* -------------------------------------------------------------------
+     2.5. Счётчик, сколько мы вместе (с 5 октября 2026 года)
+     ------------------------------------------------------------------- */
+  function initTogetherCounter() {
+    const start = new Date(2026, 9, 5, 0, 0, 0); // 5 октября 2026 (месяц 9 = октябрь)
+    const dEl = document.getElementById("t-days");
+    const hEl = document.getElementById("t-hours");
+    const mEl = document.getElementById("t-mins");
+    const sEl = document.getElementById("t-secs");
+    const dlEl = document.getElementById("t-days-label");
+    const hlEl = document.getElementById("t-hours-label");
+    const mlEl = document.getElementById("t-mins-label");
+    const slEl = document.getElementById("t-secs-label");
+    if (!dEl || !hEl || !mEl || !sEl) return;
+
+    function plural(n, one, few, many) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return one;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+      return many;
+    }
+
+    function update() {
+      const diffMs = Math.max(0, Date.now() - start.getTime());
+      const totalSecs = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSecs / 86400);
+      const hours = Math.floor((totalSecs % 86400) / 3600);
+      const mins = Math.floor((totalSecs % 3600) / 60);
+      const secs = totalSecs % 60;
+
+      dEl.textContent = String(days);
+      hEl.textContent = String(hours).padStart(2, "0");
+      mEl.textContent = String(mins).padStart(2, "0");
+      sEl.textContent = String(secs).padStart(2, "0");
+
+      if (dlEl) dlEl.textContent = plural(days, "день", "дня", "дней");
+      if (hlEl) hlEl.textContent = plural(hours, "час", "часа", "часов");
+      if (mlEl) mlEl.textContent = plural(mins, "минута", "минуты", "минут");
+      if (slEl) slEl.textContent = plural(secs, "секунда", "секунды", "секунд");
+    }
+
+    update();
+    setInterval(update, 1000);
+  }
+
   /* -------------------------------------------------------------------
      2. Лайтбокс для фотографий
      ------------------------------------------------------------------- */
@@ -554,5 +600,6 @@
   hydrateContent();
   initReveal();
   initSnow();
+  initTogetherCounter();
   initConfetti();
 })();
